@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Честный старт</title>
+<meta name="claude:search" content="Студенттік гипс декоры шеберханасының бағдарламасы: бұйымның өзіндік құнын, бағасын, сатылымдар мен таза пайданы есептейді. Терракота түсті калькулятор, материалдар тізімі, сатылым журналы және есеп. Калькулятор себестоимости и учёт продаж для учебного проекта.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for a student gypsum decor workshop, warm but exact
+   IDEA the price tag and ledger card of a gypsum decor workshop
+   PICTURE a clay bowl filled in layers (materials, energy, wear, labour, tax, profit) up to the price
+   COLOUR white ground, terracotta clay band, turquoise glaze accent; night is dark fired clay
+   TYPE Unbounded display + Golos Text body
+   LAYOUT laptop: inputs left, bowl and price right; phone: title, bowl, inputs */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1411);--ink:light-dark(#231a15,#f3ebe5);--mute:light-dark(#6f625a,#b9aaa0);--line:light-dark(#e6dcd5,#3d312b);--panel:light-dark(#fbf7f4,#231b17);--clay:#a8462a;--clay2:light-dark(#a8462a,#d9774c);--glaze:light-dark(#0b8f99,#3cc4cc);--bad:light-dark(#c0262d,#ff7070);--inbg:light-dark(#fff,#140f0d)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--clay);color:#fff8f2;padding-bottom:0}
+.orn{display:block;width:100%;height:26px;color:#f3c7a6}
+h1{font:700 clamp(30px,4.5vw,46px)/1.05 Unbounded,"Golos Text",sans-serif;letter-spacing:-.02em;margin:14px 0 6px}
+.sub{margin:0 0 18px;max-width:62ch;color:#ffe9dc}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{color:#fff8f2;text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:600;min-height:44px}
+nav a:hover{background:rgba(255,255,255,.12)}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--glaze);outline-offset:2px}
+.view{display:none}
+.view.on{display:block}
+h2{font:700 clamp(22px,2.6vw,30px)/1.15 Unbounded,sans-serif;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+h3{font-size:17px;margin:22px 0 8px}
+.lead{margin:0 0 18px;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.result{position:sticky;top:12px}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--inbg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+input[type=range]{padding:0;border:0;accent-color:var(--glaze);background:transparent}
+textarea{min-height:140px;font-size:14px}
+button{font:inherit;font-weight:600;min-height:44px;padding:9px 16px;border-radius:10px;border:1px solid var(--clay);background:var(--clay);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--clay2);border-color:var(--line)}
+button.x{background:transparent;border:0;color:var(--mute);min-width:44px;padding:0;font-size:22px;line-height:1}
+button:hover{filter:brightness(1.08)}
+button:active{transform:translateY(1px)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.row>.grow{flex:1 1 220px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+table{border-collapse:collapse;width:100%}
+th{font-size:13px;color:var(--mute);font-weight:500;text-align:left;padding:6px;border-bottom:1px solid var(--line)}
+td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th.num,.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tfoot td{font-weight:600;border-bottom:0}
+.scroll{overflow-x:auto}
+.unit{font-size:14px;color:var(--mute);white-space:nowrap}
+.qty{display:flex;gap:6px;align-items:center}
+.qty input{width:90px}
+.w5{width:5.5em}.w7{width:7.5em}
+.big{font:700 clamp(42px,6vw,64px)/1 Unbounded,sans-serif;letter-spacing:-.03em;white-space:nowrap;margin:4px 0}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 4px}
+.figs b{display:block;font-size:22px;white-space:nowrap}
+.figs span{font-size:14px;color:var(--mute)}
+.fig{position:relative;min-height:250px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;color:var(--ink)}
+.legend{list-style:none;margin:6px 0 0;padding:0}
+.legend li{display:grid;grid-template-columns:14px minmax(0,1fr) auto 3.4em;gap:8px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.legend li.neg{color:var(--bad)}
+.sw{width:14px;height:14px;border-radius:4px}
+.legend .pc{color:var(--mute);text-align:right;font-size:14px}
+.how{font-size:15px;margin-top:16px}
+.how summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.how ol{margin:4px 0 0;padding-left:1.3em;color:var(--mute)}
+.msg{min-height:1.5em;margin:8px 0;font-weight:600}
+.msg.bad,.warn{color:var(--bad)}
+.warn{font-weight:600;min-height:1.5em;margin:10px 0}
+.soft{color:var(--mute);font-weight:500}
+tr.loss td{color:var(--bad)}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:20px;background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad);white-space:nowrap}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:16px;margin:18px 0 8px}
+.kpi div{border-top:4px solid var(--clay);padding-top:8px}
+.kpi .hl{border-color:var(--glaze)}
+.kpi b{display:block;font:700 clamp(20px,2.4vw,28px)/1.15 Unbounded,sans-serif;white-space:nowrap}
+.kpi span{font-size:14px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.br{display:grid;grid-template-columns:minmax(8em,13em) minmax(0,1fr) 7em;gap:10px;align-items:center;padding:7px 0}
+.br small{display:block;color:var(--mute);font-size:13px}
+.track{height:24px;background:color-mix(in srgb,var(--line) 75%,transparent);border-radius:6px;overflow:hidden}
+.fill{height:100%;background:var(--glaze);border-radius:6px}
+.fill.clay{background:var(--clay2)}
+.fill.neg{background:var(--bad)}
+.pay .track{height:30px}
+.note{font-size:14px;color:var(--mute)}
+.ok{color:var(--glaze)}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:900px){.calc,.two{grid-template-columns:minmax(0,1fr)}.result{position:static;order:-1}}
+@media(max-width:600px){nav a{padding:10px 10px;font-size:15px}th,td{padding:6px 4px}.br{grid-template-columns:minmax(0,1fr) 6.5em}.br .track{grid-column:1/-1;grid-row:2}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left;font-size:14px}.stack td input,.stack td select{max-width:62%}.qty input{width:80px}.stack tr{grid-template-columns:minmax(0,1fr) 44px;column-gap:8px}.stack td{grid-column:1}.stack td:last-child{grid-column:2;grid-row:1/span 9;align-self:start;justify-content:center;padding:0}.stack td:last-child::before{content:none}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.layer{transition:y .45s ease,height .45s ease}}
+</style>
+</head>
+<body>
+<header class="band">
+  <svg class="orn" aria-hidden="true"><defs><pattern id="op" width="56" height="26" patternUnits="userSpaceOnUse"><path d="M28 25C28 14 19 6 11 9 5 12 6 20 12 19 16 18 15 13 12 14M28 25C28 14 37 6 45 9 51 12 50 20 44 19 40 18 41 13 44 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></pattern></defs><rect width="100%" height="26" fill="url(#op)"/></svg>
+  <div class="wrap">
+    <h1>Честный старт</h1>
+    <p class="sub">Студенттік шеберхананың өзіндік құнын, бағасын және пайдасын есептеу: гипс дайындамадан сатылған бұйымға дейін.</p>
+    <nav aria-label="Бөлімдер">
+      <a href="#calc">Калькуляция</a><a href="#materials">Материалдар</a><a href="#sales">Сатылымдар</a><a href="#report">Есеп</a><a href="#params">Параметрлер</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section id="v-calc" class="view band"><div class="wrap calc">
+  <div class="panel">
+    <div class="row">
+      <div class="grow"><label for="prodSel">Бұйым</label><select id="prodSel"></select></div>
+      <button id="addP" class="ghost" type="button">+ Жаңа</button>
+      <button id="delP" class="ghost" type="button">Жою</button>
+    </div>
+    <div style="margin-top:12px"><label for="pName">Бұйым атауы</label><input id="pName"></div>
+    <h3>Бір бұйымға кететін материалдар</h3>
+    <div class="scroll"><table class="stack"><thead><tr><th>Материал</th><th>Шығыны</th><th class="num">Сомасы</th><th></th></tr></thead><tbody id="useBody"></tbody></table></div>
+    <div class="row" style="margin-top:10px"><button id="addUse" class="ghost" type="button">+ Материал</button></div>
+    <h3>Жұмыс және электр қуаты</h3>
+    <div class="grid3">
+      <div><label for="pHours">Жұмыс уақыты, сағ</label><input id="pHours" inputmode="decimal"></div>
+      <div><label for="pKwh">Электр қуаты, кВт·сағ</label><input id="pKwh" inputmode="decimal"></div>
+    </div>
+    <div style="margin-top:14px"><label for="pMarkup">Үстеме баға: <b id="mkOut"></b></label><input id="pMarkup" type="range" min="0" max="150" step="5"></div>
+    <p id="calcMsg" class="msg" role="status"></p>
+    <details class="how"><summary>Баға қалай есептеледі</summary><ol id="howList"></ol></details>
+  </div>
+  <div class="result panel" aria-live="polite">
+    <span class="note">Ұсынылған баға</span>
+    <div class="big" id="price"></div>
+    <div class="figs"><div><span>Өзіндік құн</span><b id="cost"></b></div><div><span>Бір бұйымның пайдасы</span><b id="profit" class="ok"></b></div></div>
+    <div class="fig"><svg id="bowl" role="img" aria-label="Баға неден құралады"></svg></div>
+    <ul class="legend" id="legend"></ul>
+  </div>
+</div></section>
+
+<section id="v-materials" class="view band"><div class="wrap">
+  <h2>Материалдар және сатып алу бағалары</h2>
+  <p class="lead">Бағаны сатып алғандай, қаптама үшін енгізіңіз. Бірлік бағасы өздігінен есептеліп, калькуляцияға бірден түседі.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Атауы</th><th>Бірл.</th><th>Қаптамада</th><th>Қаптама бағасы, ₸</th><th class="num">Бірлік бағасы</th><th></th></tr></thead><tbody id="matBody"></tbody></table></div>
+  <div class="row" style="margin-top:12px"><button id="addMat" type="button">+ Материал</button></div>
+  <p id="matMsg" class="msg" role="status"></p>
+</div></section>
+
+<section id="v-sales" class="view band"><div class="wrap">
+  <h2>Сатылымдар журналы</h2>
+  <p class="lead">Әр сатылым өзіндік құн мен салықты ескере отырып, нақты пайданы бірден көрсетеді.</p>
+  <div class="panel">
+    <div class="grid3">
+      <div><label for="sDate">Күні</label><input id="sDate" type="date"></div>
+      <div><label for="sProd">Бұйым</label><select id="sProd"></select></div>
+      <div><label for="sQty">Саны, дана</label><input id="sQty" inputmode="numeric" value="1"></div>
+      <div><label for="sPrice">1 дана бағасы, ₸</label><input id="sPrice" inputmode="decimal"></div>
+      <div><label for="sCh">Арна</label><select id="sCh"><option>Жәрмеңке</option><option>Instagram</option><option>Тапсырыс</option><option>Басқа</option></select></div>
+      <div style="align-self:end"><button id="sAdd" type="button" style="width:100%">Сатылымды қосу</button></div>
+    </div>
+    <p id="sWarn" class="warn" role="status"></p>
+  </div>
+  <div class="scroll" style="margin-top:16px"><table class="stack"><thead><tr><th>Күні</th><th>Бұйым</th><th>Арна</th><th class="num">Саны</th><th class="num">Бағасы</th><th class="num">Түсім</th><th class="num">Пайда</th><th></th></tr></thead><tbody id="saleBody"></tbody><tfoot id="saleFoot"></tfoot></table></div>
+</div></section>
+
+<section id="v-report" class="view band"><div class="wrap">
+  <h2 id="repTitle"></h2>
+  <p class="lead" id="repLead"></p>
+  <div class="kpi" id="kpi"></div>
+  <div class="two">
+    <div><h3>Бұйымдар бойынша таза пайда</h3><div id="bars"></div></div>
+    <div class="pay"><h3>Бастапқы салымның өтелуі</h3><div class="track"><div class="fill clay" id="payFill"></div></div><p id="payText"></p></div>
+  </div>
+  <div class="row" style="margin-top:18px;flex-wrap:wrap;gap:10px"><button id="xlsRep" type="button">Excel файлын жүктеу (.xlsx)</button><button id="copyRep" class="ghost" type="button">Кестені көшіру</button></div>
+  <p id="copyMsg" class="msg" role="status"></p>
+  <textarea id="copyBox" hidden aria-label="Есеп мәтіні"></textarea>
+</div></section>
+
+<section id="v-params" class="view band"><div class="wrap">
+  <h2>Шеберхана параметрлері</h2>
+  <p class="lead">Барлық бұйымдарға ортақ мөлшерлемелер.</p>
+  <div class="grid3">
+    <div><label for="stRate">Еңбекақы, ₸ / сағ</label><input id="stRate" inputmode="decimal"></div>
+    <div><label for="stTariff">Электр тарифі, ₸ / кВт·сағ</label><input id="stTariff" inputmode="decimal"></div>
+    <div><label for="stTax">Түсімнен салық, %</label><input id="stTax" inputmode="decimal"></div>
+    <div><label for="stEquip">Құралдар мен жабдықтар, ₸</label><input id="stEquip" inputmode="decimal"></div>
+    <div><label for="stLife">Құралдар ресурсы, жұмыс сағаты</label><input id="stLife" inputmode="decimal"></div>
+    <div><label for="stRound">Бағаны жоғары дөңгелектеу</label><select id="stRound"><option value="1">1 ₸</option><option value="10">10 ₸</option><option value="50">50 ₸</option><option value="100">100 ₸</option></select></div>
+  </div>
+  <p class="note" id="wearNote"></p>
+  <p class="note">4% — 2026 жылы оңайлатылған декларациядағы ЖТС базалық мөлшерлемесі, өңір мәслихаты оны өзгерте алады: Ақтөбе облысы бойынша нақтылаңыз. Зейнетақы жарналары мен МӘМС есепке кірмейді.</p>
+  <h3>Деректер</h3>
+  <div class="row"><button id="bkShow" class="ghost" type="button">Сақтық көшірмені көрсету</button><button id="bkLoad" class="ghost" type="button">Көшірмеден жүктеу</button><button id="rst" class="ghost" type="button">Мысалды қайтару</button><button id="rstYes" type="button" hidden>Иә, барлық деректерді ауыстыру</button></div>
+  <textarea id="bkText" style="margin-top:10px" aria-label="Сақтық көшірме" placeholder="Мұнда деректер көшірмесі шығады. Сақталған көшірмені осында қойып, «Көшірмеден жүктеу» батырмасын басыңыз."></textarea>
+  <p id="parMsg" class="msg" role="status"></p>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">Мысал деректер: гипс декоры үйірмесінің бұйымы, бағалар шартты (2026 ж. қараша). Деректер тек осы браузерде сақталады, басқа компьютерге көшіру үшін «Параметрлер» бөліміндегі сақтық көшірмені пайдаланыңыз.</div></footer>
+
+<script>
+{
+const KEY='chestny-start-kz-v1';
+const $=s=>document.querySelector(s);
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const N=v=>{const x=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isFinite(x)?x:0};
+const nf=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0});
+const nf2=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2});
+const T=v=>nf.format(Math.round(v))+' ₸';
+const T2=v=>nf2.format(v)+' ₸';
+const dt=d=>String(d||'').split('-').reverse().join('.');
+const DEMO=()=>({
+  settings:{rate:1000,tariff:25,tax:4,equip:60000,life:600,round:100},
+  materials:[
+    {id:'m1',name:'Мүсін гипсі',unit:'кг',pack:20,price:6000},
+    {id:'m2',name:'Зімпара',unit:'парақ',pack:10,price:1000},
+    {id:'m3',name:'Акрил грунт',unit:'мл',pack:500,price:2000},
+    {id:'m4',name:'Акрил бояулар (жиынтық)',unit:'мл',pack:120,price:2400},
+    {id:'m5',name:'Мөлдір лак',unit:'мл',pack:500,price:4500},
+    {id:'m6',name:'Алтын түсті маркер-бояу',unit:'дана',pack:1,price:1200},
+    {id:'m7',name:'Күміс түсті маркер-бояу',unit:'дана',pack:1,price:1200},
+    {id:'m9',name:'Крафт-қорап',unit:'дана',pack:10,price:2000},
+    {id:'m10',name:'Логотипті бирка',unit:'дана',pack:50,price:1500}],
+  products:[
+    {id:'p1',name:'«Сәукеле» қобдишасы',hours:2,kwh:0,markup:30,items:[{m:'m1',q:0.7},{m:'m2',q:0.3},{m:'m3',q:15},{m:'m4',q:5},{m:'m6',q:0.3},{m:'m7',q:0.2},{m:'m5',q:12},{m:'m9',q:1},{m:'m10',q:1}]}],
+  sales:[
+    {id:'s1',date:'2026-11-07',p:'p1',q:3,price:4600,ch:'Жәрмеңке'},
+    {id:'s2',date:'2026-11-14',p:'p1',q:2,price:4600,ch:'Instagram'},
+    {id:'s3',date:'2026-11-20',p:'p1',q:5,price:4300,ch:'Тапсырыс'},
+    {id:'s4',date:'2026-11-22',p:'p1',q:2,price:4600,ch:'Instagram'}],
+  cur:'p1'});
+let S=null;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+const valid=o=>o&&o.settings&&Array.isArray(o.materials)&&Array.isArray(o.products)&&Array.isArray(o.sales)&&o.products.length;
+if(!valid(S))S=DEMO();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const mat=id=>S.materials.find(m=>m.id===id);
+const prod=id=>S.products.find(p=>p.id===id);
+const up=m=>m&&m.pack>0?m.price/m.pack:0;
+function calc(p){
+  const st=S.settings;
+  const materials=p.items.reduce((a,i)=>a+up(mat(i.m))*i.q,0);
+  const energy=p.kwh*st.tariff,wear=p.hours*(st.life>0?st.equip/st.life:0),labour=p.hours*st.rate;
+  const cost=materials+energy+wear+labour,r=st.round>0?st.round:1,raw=cost*(1+p.markup/100);
+  const price=Math.ceil(raw/r-1e-9)*r,tax=price*st.tax/100;
+  return {materials,energy,wear,labour,cost,raw,price,tax,profit:price-cost-tax};
+}
+const COL=['#b5532f','#e0a526','#8c8178','#4b5fb0','#6b7280','var(--glaze)'];
+function curP(){let p=prod(S.cur);if(!p){p=S.products[0];S.cur=p.id}return p}
+
+/* ---------- bowl picture ---------- */
+const svg=$('#bowl');let geo=null,lastVals=[0,0,0,0,0,0];
+function drawBowl(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const cx=W/2,top=H*0.1,bot=H*0.84,h=bot-top,r=Math.min(W*0.42,h*1.3),f=r*0.36,bandY=top+h*0.12;
+  const d=`M${cx-r},${top} C${cx-r},${top+h*0.72} ${cx-f*1.7},${bot} ${cx-f},${bot} L${cx+f},${bot} C${cx+f*1.7},${bot} ${cx+r},${top+h*0.72} ${cx+r},${top} Z`;
+  svg.innerHTML=`<defs><clipPath id="bc"><path d="${d}"/></clipPath>
+  <pattern id="bp" x="0" y="${bandY}" width="40" height="20" patternUnits="userSpaceOnUse"><path d="M20 19C20 11 13 5 7 8 3 10 4 16 8 15 11 14 10 11 8 11M20 19C20 11 27 5 33 8 37 10 36 16 32 15 29 14 30 11 32 11" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/></pattern>
+  <linearGradient id="hl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs>
+  <ellipse cx="${cx}" cy="${bot+H*0.075}" rx="${r*0.8}" ry="${H*0.03}" fill="currentColor" opacity=".12"/>
+  <path d="M${cx-f*0.95},${bot} L${cx+f*0.95},${bot} L${cx+f*0.8},${bot+H*0.06} L${cx-f*0.8},${bot+H*0.06} Z" fill="#8f3a22"/>
+  <g clip-path="url(#bc)"><rect width="${W}" height="${H}" fill="var(--line)"/>
+  ${COL.map((c,i)=>`<rect class="layer" x="${cx-r-2}" width="${2*r+4}" y="${bot}" height="0" fill="${c}"/>`).join('')}
+  <rect x="${cx-r}" y="${bandY}" width="${2*r}" height="20" fill="url(#bp)"/>
+  <rect x="${cx-r}" y="${top}" width="${2*r}" height="${h}" fill="url(#hl)"/></g>
+  <path d="${d}" fill="none" stroke="#7d3019" stroke-width="2"/>
+  <ellipse cx="${cx}" cy="${top}" rx="${r}" ry="${Math.max(4,r*0.09)}" fill="none" stroke="#7d3019" stroke-width="2"/>`;
+  geo={top,bot};fillBowl();
+}
+function fillBowl(){
+  if(!geo)return;const els=svg.querySelectorAll('.layer');
+  const pos=lastVals.map(v=>Math.max(0,v)),tot=pos.reduce((a,b)=>a+b,0)||1;let y=geo.bot;
+  els.forEach((el,i)=>{const hh=pos[i]/tot*(geo.bot-geo.top);y-=hh;el.setAttribute('y',y);el.setAttribute('height',hh);el.style.y=y+'px';el.style.height=hh+'px'});
+}
+const bowlRO=new ResizeObserver(drawBowl);bowlRO.observe(svg);
+
+/* ---------- calculation view ---------- */
+function renderCalc(){
+  const p=curP();
+  $('#prodSel').innerHTML=S.products.map(x=>`<option value="${esc(x.id)}"${x.id===p.id?' selected':''}>${esc(x.name)}</option>`).join('');
+  $('#pName').value=p.name;$('#pHours').value=p.hours;$('#pKwh').value=p.kwh;$('#pMarkup').value=p.markup;
+  $('#useBody').innerHTML=p.items.length?p.items.map((it,i)=>{const m=mat(it.m);
+    return `<tr><td data-l="Материал"><select class="useM" data-i="${i}" aria-label="Материал">${S.materials.map(o=>`<option value="${esc(o.id)}"${o.id===it.m?' selected':''}>${esc(o.name)}</option>`).join('')}</select></td>
+    <td data-l="Шығыны"><span class="qty"><input class="useQ" data-i="${i}" inputmode="decimal" value="${esc(it.q)}" aria-label="Шығыны"><span class="unit">${esc(m?m.unit:'')}</span></span></td>
+    <td class="num" data-l="Сомасы" data-sum="${i}"></td><td><button class="x useDel" data-i="${i}" type="button" aria-label="Материалды алып тастау">×</button></td></tr>`}).join('')
+    :'<tr><td colspan="4" class="note">Әзірге материал жоқ. Біріншісін қосыңыз.</td></tr>';
+  updCalc();
+}
+function updCalc(){
+  const p=curP(),c=calc(p),st=S.settings;
+  p.items.forEach((it,i)=>{const td=document.querySelector(`[data-sum="${i}"]`);if(td)td.textContent=T2(Math.round(up(mat(it.m))*it.q*100)/100)});
+  $('#mkOut').textContent=p.markup+'%';
+  $('#price').textContent=T(c.price);$('#cost').textContent=T(c.cost);
+  const pr=$('#profit');pr.textContent=T(c.profit);pr.className=c.profit<0?'warn':'ok';
+  lastVals=[c.materials,c.energy,c.wear,c.labour,c.tax,c.profit];fillBowl();
+  const names=['Материалдар','Электр қуаты','Құралдар тозуы','Шебердің еңбегі','Салық '+st.tax+'%','Пайда'];
+  $('#legend').innerHTML=lastVals.map((v,i)=>({v,i})).reverse().map(({v,i})=>`<li class="${v<0?'neg':''}"><span class="sw" style="background:${COL[i]}"></span><span>${names[i]}</span><span class="num">${T(v)}</span><span class="pc">${c.price?Math.round(v/c.price*100):0}%</span></li>`).join('');
+  const wh=st.life>0?st.equip/st.life:0;
+  $('#howList').innerHTML=[
+    `Материалдар: кестедегі шығын сомасы = ${T(c.materials)}`,
+    `Электр қуаты: ${nf2.format(p.kwh)} кВт·сағ × ${T2(st.tariff)} = ${T(c.energy)}`,
+    `Құралдар тозуы: ${nf2.format(p.hours)} сағ × ${T2(wh)} = ${T(c.wear)}`,
+    `Еңбек: ${nf2.format(p.hours)} сағ × ${T(st.rate)} = ${T(c.labour)}`,
+    `Өзіндік құн = ${T(c.cost)}`,
+    `Баға: ${T(c.cost)} × (1 + ${p.markup}%) = ${T(c.raw)}, ${nf.format(st.round)} ₸-ге дейін жоғары дөңгелектегенде = ${T(c.price)}`,
+    `Салық: бағаның ${nf2.format(st.tax)}% = ${T(c.tax)}; пайда = ${T(c.price)} − ${T(c.cost)} − ${T(c.tax)} = ${T(c.profit)}`].map(s=>`<li>${s}</li>`).join('');
+}
+const cmsg=(t,bad)=>{const m=$('#calcMsg');m.textContent=t;m.className='msg'+(bad?' bad':'')};
+$('#prodSel').addEventListener('change',e=>{S.cur=e.target.value;save();cmsg('');renderCalc()});
+$('#pName').addEventListener('input',e=>{const p=curP();p.name=e.target.value;const sel=$('#prodSel');if(sel.selectedIndex>=0)sel.options[sel.selectedIndex].textContent=p.name;save()});
+$('#pHours').addEventListener('input',e=>{curP().hours=Math.max(0,N(e.target.value));save();updCalc()});
+$('#pKwh').addEventListener('input',e=>{curP().kwh=Math.max(0,N(e.target.value));save();updCalc()});
+$('#pMarkup').addEventListener('input',e=>{curP().markup=N(e.target.value);save();updCalc()});
+$('#useBody').addEventListener('change',e=>{if(e.target.classList.contains('useM')){curP().items[+e.target.dataset.i].m=e.target.value;save();renderCalc()}});
+$('#useBody').addEventListener('input',e=>{if(e.target.classList.contains('useQ')){curP().items[+e.target.dataset.i].q=Math.max(0,N(e.target.value));save();updCalc()}});
+$('#useBody').addEventListener('click',e=>{const b=e.target.closest('.useDel');if(!b)return;curP().items.splice(+b.dataset.i,1);save();renderCalc()});
+$('#addUse').addEventListener('click',()=>{if(!S.materials.length){cmsg('Алдымен «Материалдар» бөліміне материал қосыңыз.',1);return}
+  const p=curP(),used=p.items.map(i=>i.m),m=S.materials.find(x=>!used.includes(x.id))||S.materials[0];p.items.push({m:m.id,q:1});save();renderCalc();
+  const q=document.querySelectorAll('.useQ');if(q.length)q[q.length-1].focus()});
+$('#addP').addEventListener('click',()=>{const p={id:uid(),name:'Жаңа бұйым',hours:1,kwh:0,markup:30,items:[]};S.products.push(p);S.cur=p.id;save();cmsg('');renderCalc();$('#pName').select()});
+$('#delP').addEventListener('click',()=>{const p=curP();
+  if(S.products.length<2){cmsg('Кемінде бір бұйым болуы керек.',1);return}
+  if(S.sales.some(s=>s.p===p.id)){cmsg('Бұл бұйымның сатылымдары бар. Алдымен оларды журналдан жойыңыз.',1);return}
+  S.products=S.products.filter(x=>x.id!==p.id);S.cur=S.products[0].id;save();cmsg('Бұйым жойылды.');renderCalc()});
+
+/* ---------- materials view ---------- */
+function renderMat(){
+  $('#matBody').innerHTML=S.materials.map((m,i)=>`<tr>
+  <td data-l="Атауы"><input class="mf" data-i="${i}" data-f="name" value="${esc(m.name)}" aria-label="Атауы"></td>
+  <td data-l="Бірл."><input class="mf w5" data-i="${i}" data-f="unit" value="${esc(m.unit)}" aria-label="Бірлік"></td>
+  <td data-l="Қаптамада"><input class="mf w7" data-i="${i}" data-f="pack" inputmode="decimal" value="${esc(m.pack)}" aria-label="Қаптамадағы саны"></td>
+  <td data-l="Қаптама бағасы, ₸"><input class="mf w7" data-i="${i}" data-f="price" inputmode="decimal" value="${esc(m.price)}" aria-label="Қаптама бағасы"></td>
+  <td class="num" data-l="Бірлік бағасы" data-up="${i}"></td>
+  <td><button class="x matDel" data-i="${i}" type="button" aria-label="Материалды жою">×</button></td></tr>`).join('');
+  S.materials.forEach((m,i)=>updUp(i));
+}
+function updUp(i){const m=S.materials[i],td=document.querySelector(`[data-up="${i}"]`);if(td)td.textContent=T2(Math.round(up(m)*100)/100)+' / '+m.unit}
+const mmsg=(t,bad)=>{const m=$('#matMsg');m.textContent=t;m.className='msg'+(bad?' bad':'')};
+$('#matBody').addEventListener('input',e=>{const t=e.target;if(!t.classList.contains('mf'))return;const m=S.materials[+t.dataset.i],f=t.dataset.f;
+  m[f]=(f==='pack'||f==='price')?Math.max(0,N(t.value)):t.value;updUp(+t.dataset.i);save()});
+$('#matBody').addEventListener('click',e=>{const b=e.target.closest('.matDel');if(!b)return;const m=S.materials[+b.dataset.i];
+  const p=S.products.find(p=>p.items.some(i=>i.m===m.id));
+  if(p){mmsg(`«${m.name}» «${p.name}» бұйымында қолданылады. Алдымен оны калькуляциядан алып тастаңыз.`,1);return}
+  S.materials.splice(+b.dataset.i,1);save();mmsg('Материал жойылды.');renderMat()});
+$('#addMat').addEventListener('click',()=>{S.materials.push({id:uid(),name:'Жаңа материал',unit:'дана',pack:1,price:0});save();mmsg('');renderMat();
+  const n=document.querySelectorAll('.mf[data-f="name"]');n[n.length-1].select()});
+
+/* ---------- sales view ---------- */
+const lineProfit=s=>{const p=prod(s.p);if(!p)return 0;const c=calc(p);return s.q*(s.price-c.cost-s.price*S.settings.tax/100)};
+function renderSales(){
+  const sel=$('#sProd'),keep=sel.value;
+  sel.innerHTML=S.products.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+  if(keep&&prod(keep))sel.value=keep;
+  if(!$('#sDate').value)$('#sDate').value=new Date().toISOString().slice(0,10);
+  if(!$('#sPrice').value)$('#sPrice').value=calc(prod(sel.value)).price;
+  const rows=[...S.sales].sort((a,b)=>b.date.localeCompare(a.date));let rv=0,pf=0;
+  $('#saleBody').innerHTML=rows.length?rows.map(s=>{const p=prod(s.p),c=p?calc(p):null,lp=lineProfit(s),loss=c&&s.price<c.cost;rv+=s.q*s.price;pf+=lp;
+    return `<tr class="${loss?'loss':''}"><td data-l="Күні" class="num">${esc(dt(s.date))}</td><td data-l="Бұйым">${esc(p?p.name:'—')}${loss?' <span class="tag">өзіндік құннан төмен</span>':''}</td><td data-l="Арна">${esc(s.ch)}</td>
+    <td class="num" data-l="Саны">${nf.format(s.q)}</td><td class="num" data-l="Бағасы">${T(s.price)}</td><td class="num" data-l="Түсім">${T(s.q*s.price)}</td><td class="num" data-l="Пайда">${T(lp)}</td>
+    <td><button class="x saleDel" data-id="${esc(s.id)}" type="button" aria-label="Сатылымды жою">×</button></td></tr>`}).join('')
+    :'<tr><td colspan="8" class="note">Әзірге сатылым жоқ.</td></tr>';
+  $('#saleFoot').innerHTML=`<tr><td data-l="" style="font-weight:600">Барлығы</td><td></td><td></td><td></td><td></td><td class="num" data-l="Түсім">${T(rv)}</td><td class="num" data-l="Пайда">${T(pf)}</td><td></td></tr>`;
+  checkSale();
+}
+function checkSale(){
+  const p=prod($('#sProd').value),w=$('#sWarn');if(!p){w.textContent='';return}
+  const c=calc(p),pr=N($('#sPrice').value),unit=pr-c.cost-pr*S.settings.tax/100;
+  if(!pr){w.textContent='';return}
+  if(pr<c.cost){w.className='warn';w.textContent=`Баға өзіндік құннан (${T(c.cost)}) төмен. Әр бұйымнан шығын: ${T(-unit)}.`}
+  else if(pr<c.price){w.className='warn soft';w.textContent=`Ұсынылған бағадан (${T(c.price)}) төмен. Бір бұйымның пайдасы: ${T(unit)}.`}
+  else{w.className='warn soft';w.textContent=`Бір бұйымның пайдасы: ${T(unit)}.`}
+}
+$('#sProd').addEventListener('change',()=>{$('#sPrice').value=calc(prod($('#sProd').value)).price;checkSale()});
+$('#sPrice').addEventListener('input',checkSale);
+$('#sAdd').addEventListener('click',()=>{const q=Math.round(N($('#sQty').value)),pr=N($('#sPrice').value),w=$('#sWarn');
+  if(q<=0||pr<=0){w.className='warn';w.textContent='Саны мен бағасын нөлден үлкен етіп көрсетіңіз.';return}
+  S.sales.push({id:uid(),date:$('#sDate').value||new Date().toISOString().slice(0,10),p:$('#sProd').value,q,price:pr,ch:$('#sCh').value});
+  save();$('#sQty').value=1;renderSales()});
+$('#saleBody').addEventListener('click',e=>{const b=e.target.closest('.saleDel');if(!b)return;S.sales=S.sales.filter(s=>s.id!==b.dataset.id);save();renderSales()});
+
+/* ---------- report view ---------- */
+function totals(){
+  let rev=0,cost=0,tax=0,lab=0,wear=0,qty=0;const per={};
+  S.sales.forEach(s=>{const p=prod(s.p);if(!p)return;const c=calc(p),r=s.q*s.price,t=r*S.settings.tax/100;
+    rev+=r;cost+=s.q*c.cost;tax+=t;lab+=s.q*c.labour;wear+=s.q*c.wear;qty+=s.q;
+    const o=per[p.id]||(per[p.id]={name:p.name,q:0,rev:0,profit:0});o.q+=s.q;o.rev+=r;o.profit+=r-s.q*c.cost-t});
+  return {rev,cost,tax,lab,wear,qty,profit:rev-cost-tax,per:Object.values(per).sort((a,b)=>b.profit-a.profit)};
+}
+function renderReport(){
+  const t=totals(),st=S.settings;
+  $('#repTitle').textContent=t.qty?`Шеберхана ${T(t.profit)} таза пайда тапты`:'Есеп үшін әзірге сатылым жоқ';
+  $('#repLead').textContent=t.qty?`${nf.format(t.qty)} сатылған бұйымнан. Пайдадан бөлек, үйірме мүшелері еңбегі үшін ${T(t.lab)} алды: ол өзіндік құнға қосылған.`:'Журналға сатылымдарды қосыңыз, сонда мұнда қорытынды шығады.';
+  const k=[['Түсім',T(t.rev)],['Сатылғанның өзіндік құны',T(t.cost)],['Салық '+nf2.format(st.tax)+'%',T(t.tax)],['Таза пайда',T(t.profit),'hl'],['Сатылым рентабельділігі',(t.rev?Math.round(t.profit/t.rev*1000)/10:0).toString().replace('.',',')+'%','hl'],['Мүшелердің еңбекақысы',T(t.lab)]];
+  $('#kpi').innerHTML=k.map(x=>`<div class="${x[2]||''}"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
+  const mx=Math.max(1,...t.per.map(o=>Math.abs(o.profit)));
+  $('#bars').innerHTML=t.per.length?t.per.map(o=>`<div class="br"><span>${esc(o.name)}<small>${nf.format(o.q)} дана, түсім ${T(o.rev)}</small></span><div class="track"><div class="fill${o.profit<0?' neg':''}" style="width:${Math.abs(o.profit)/mx*100}%"></div></div><b class="num${o.profit<0?' warn':''}">${T(o.profit)}</b></div>`).join(''):'<p class="note">Дерек жоқ.</p>';
+  const back=t.wear+t.profit,pct=st.equip>0?Math.max(0,Math.min(100,back/st.equip*100)):100;
+  $('#payFill').style.width=pct+'%';
+  let txt=`${T(st.equip)} ішінен ${T(Math.max(0,back))} қайтарылды (${Math.round(pct)}%): бағаға қосылған тозу және таза пайда.`;
+  if(back>=st.equip)txt+=' Салым толық өтелді.';
+  else if(back>0&&t.qty)txt+=` Осындай сатылыммен тағы шамамен ${nf.format(Math.ceil((st.equip-back)/(back/t.qty)))} бұйым сату керек.`;
+  $('#payText').textContent=txt;
+}
+function reportText(){
+  const t=totals(),L=[['Честный старт: есеп'],[],['Көрсеткіш','Сома, ₸'],['Түсім',Math.round(t.rev)],['Сатылғанның өзіндік құны',Math.round(t.cost)],['Салық',Math.round(t.tax)],['Таза пайда',Math.round(t.profit)],['Мүшелердің еңбекақысы',Math.round(t.lab)],[],['Күні','Бұйым','Арна','Саны','Бағасы','Түсім','Пайда']];
+  [...S.sales].sort((a,b)=>a.date.localeCompare(b.date)).forEach(s=>{const p=prod(s.p);L.push([dt(s.date),p?p.name:'',s.ch,s.q,s.price,s.q*s.price,Math.round(lineProfit(s))])});
+  return L.map(r=>r.join('\t')).join('\n');
+}
+$('#copyRep').addEventListener('click',()=>{const txt=reportText(),m=$('#copyMsg'),box=$('#copyBox');
+  const fb=()=>{box.hidden=false;box.value=txt;box.select();m.textContent='Төмендегі мәтінді белгілеп, қолмен көшіріңіз.'};
+  try{navigator.clipboard.writeText(txt).then(()=>{m.textContent='Көшірілді. Excel немесе Google Sheets-ке қойыңыз.';m.classList.remove('bad');box.hidden=true},fb)}catch(e){fb()}});
+
+/* ---------- excel export ---------- */
+const xm=(t,bad)=>{const m=$('#copyMsg');m.textContent=t;m.classList.toggle('bad',!!bad)};
+const MONEY='#,##0 "₸"';
+function sheet(rows,widths,money,heads){
+  const ws=XLSX.utils.aoa_to_sheet(rows,{cellDates:true});
+  ws['!cols']=widths.map(w=>({wch:w}));
+  const r=XLSX.utils.decode_range(ws['!ref']);
+  for(let R=r.s.r;R<=r.e.r;R++)for(let C=r.s.c;C<=r.e.c;C++){const c=ws[XLSX.utils.encode_cell({r:R,c:C})];if(!c)continue;
+    if(c.t==='d')c.z='dd.mm.yyyy';else if(c.t==='n'&&money(R,C))c.z=MONEY;}
+  return ws;
+}
+function buildWb(){
+  const wb=XLSX.utils.book_new(),t=totals(),st=S.settings,today=new Date();
+  const d=x=>{const[a,b,c]=String(x).split('-').map(Number);return new Date(a,(b||1)-1,c||1)};
+  const sales=[...S.sales].sort((a,b)=>a.date.localeCompare(b.date));
+  // Есеп
+  const R1=[['Честный старт — шеберхана есебі'],['Жасалған күні',today],[],['Көрсеткіш','Мәні'],
+    ['Түсім',Math.round(t.rev)],['Сатылғанның өзіндік құны',Math.round(t.cost)],['Салық '+st.tax+'%',Math.round(t.tax)],['Таза пайда',Math.round(t.profit)],
+    ['Сатылым рентабельділігі, %',t.rev?Math.round(t.profit/t.rev*1000)/10:0],['Мүшелердің еңбекақысы',Math.round(t.lab)],['Сатылған бұйым, дана',t.qty],
+    ['Бастапқы салым (құралдар)',Math.round(st.equip)],[],['Бұйым','Саны, дана','Түсім','Таза пайда']];
+  t.per.forEach(o=>R1.push([o.name,o.q,Math.round(o.rev),Math.round(o.profit)]));
+  wb.SheetNames.push('Есеп');wb.Sheets['Есеп']=sheet(R1,[34,16,16,16],(r,c)=>(r>=4&&r<=11&&c===1&&r!==8&&r!==10)||(r>13&&c>=2));
+  // Сатылымдар
+  const R2=[['Күні','Бұйым','Арна','Саны','Бағасы','Түсім','Өзіндік құны','Салық','Пайда']];
+  sales.forEach(x=>{const p=prod(x.p),c=p?calc(p):null,rv=x.q*x.price;
+    R2.push([d(x.date),p?p.name:'',x.ch,x.q,x.price,rv,c?Math.round(x.q*c.cost):0,Math.round(rv*st.tax/100),Math.round(lineProfit(x))])});
+  const n=sales.length+1;R2.push(['Барлығы','','',null,'',null,null,null,null]);
+  const ws2=sheet(R2,[12,28,14,8,12,14,14,12,14],(r,c)=>r>0&&c>=4);
+  if(n>1)['D','F','G','H','I'].forEach(L=>{ws2[L+(n+1)]={t:'n',f:`SUM(${L}2:${L}${n})`,z:L==='D'?'0':MONEY}});
+  wb.SheetNames.push('Сатылымдар');wb.Sheets['Сатылымдар']=ws2;
+  // Калькуляция
+  const R3=[['Бұйым','Материалдар','Электр қуаты','Құралдар тозуы','Шебердің еңбегі','Өзіндік құн','Үстеме, %','Баға','Салық','Бір бұйымның пайдасы']];
+  S.products.forEach(p=>{const c=calc(p);R3.push([p.name,...[c.materials,c.energy,c.wear,c.labour,c.cost].map(Math.round),p.markup,Math.round(c.price),Math.round(c.tax),Math.round(c.profit)])});
+  wb.SheetNames.push('Калькуляция');wb.Sheets['Калькуляция']=sheet(R3,[28,13,13,14,15,13,10,12,11,18],(r,c)=>r>0&&c>=1&&c!==6);
+  // Материалдар
+  const R4=[['Атауы','Бірлік','Қаптамада','Қаптама бағасы','Бірлік бағасы']];
+  S.materials.forEach(m=>R4.push([m.name,m.unit,m.pack,m.price,null]));
+  const ws4=sheet(R4,[30,10,12,16,16],(r,c)=>r>0&&c>=3);
+  S.materials.forEach((m,i)=>{const r=i+2;ws4['E'+r]={t:'n',f:`IF(C${r}>0,D${r}/C${r},0)`,v:up(m),z:'#,##0.00 "₸"'}});
+  wb.SheetNames.push('Материалдар');wb.Sheets['Материалдар']=ws4;
+  return wb;
+}
+let libP=null;
+const loadLib=()=>window.XLSX?Promise.resolve():(libP=libP||new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=ok;sc.onerror=()=>{libP=null;no()};document.head.appendChild(sc)}));
+addEventListener('hashchange',()=>{if(location.hash==='#report')loadLib().catch(()=>{})});
+if(location.hash==='#report')loadLib().catch(()=>{});
+$('#xlsRep').addEventListener('click',async()=>{
+  const b=$('#xlsRep');b.disabled=true;xm('Файл дайындалуда…');
+  try{
+    try{await loadLib()}catch(e){xm('Excel кітапханасы жүктелмеді. Интернетті тексеріп, қайталаңыз немесе «Кестені көшіру» батырмасын басыңыз.',1);return}
+    const buf=XLSX.write(buildWb(),{bookType:'xlsx',type:'array'}),blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    const name='Честный старт — есеп '+dt(new Date().toLocaleDateString('sv'))+'.xlsx';
+    if(window.claude&&window.claude.use){
+      let dl=null;try{dl=await window.claude.use('downloads')}catch(e){}
+      if(!dl){xm('Бұл жерде файл жүктеу қолжетімсіз. «Кестені көшіру» батырмасын пайдаланыңыз.',1);return}
+      try{await dl.save({filename:name,data:blob});xm('Excel файлы сақталды.')}
+      catch(e){const c=e&&e.code;xm(c==='declined'?'Жүктеу тоқтатылды.':c==='rate_limited'?'Бір сәт күтіп, қайталаңыз.':c==='host_unavailable'?'Бұл қолданбада файл сақталмайды — сайтты браузерде ашыңыз.':'Файлды сақтау мүмкін болмады. «Кестені көшіру» батырмасын пайдаланыңыз.',c!=='declined')}
+      return}
+    const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+    xm('Excel файлы жүктелді.');
+  }finally{b.disabled=false}
+});
+
+/* ---------- params view ---------- */
+const PF={stRate:'rate',stTariff:'tariff',stTax:'tax',stEquip:'equip',stLife:'life'};
+function renderParams(){for(const id in PF)$('#'+id).value=S.settings[PF[id]];$('#stRound').value=String(S.settings.round);updWear()}
+function updWear(){const s=S.settings;$('#wearNote').textContent=`Бір сағат жұмыстағы құралдар тозуы: ${T2(s.life>0?Math.round(s.equip/s.life*100)/100:0)}. Бұл сома әр бұйымның өзіндік құнына жұмыс уақытына қарай қосылады.`}
+for(const id in PF)$('#'+id).addEventListener('input',e=>{S.settings[PF[id]]=Math.max(0,N(e.target.value));save();updWear()});
+$('#stRound').addEventListener('change',e=>{S.settings.round=N(e.target.value)||1;save()});
+const pmsg=(t,bad)=>{const m=$('#parMsg');m.textContent=t;m.className='msg'+(bad?' bad':'')};
+$('#bkShow').addEventListener('click',()=>{$('#bkText').value=JSON.stringify(S);$('#bkText').select();pmsg('Бұл мәтінді көшіріп, файлға немесе жазбаға сақтаңыз.')});
+$('#bkLoad').addEventListener('click',()=>{let o;try{o=JSON.parse($('#bkText').value)}catch(e){o=null}
+  if(!valid(o)){pmsg('Көшірмені оқу мүмкін болмады. Мәтіннің толық қойылғанын тексеріңіз.',1);return}
+  S=o;save();renderParams();pmsg('Деректер жүктелді.')});
+$('#rst').addEventListener('click',()=>{$('#rstYes').hidden=false;pmsg('Барлық өзгерістеріңіз мысалмен ауыстырылады.',1)});
+$('#rstYes').addEventListener('click',()=>{S=DEMO();save();$('#rstYes').hidden=true;renderParams();pmsg('Мысал деректер қалпына келтірілді.')});
+
+/* ---------- routing ---------- */
+const VIEWS=['calc','materials','sales','report','params'];
+const RENDER={calc:renderCalc,materials:renderMat,sales:renderSales,report:renderReport,params:renderParams};
+function route(){
+  let h=location.hash.slice(1);if(!VIEWS.includes(h))h='calc';
+  VIEWS.forEach(v=>{document.getElementById('v-'+v).classList.toggle('on',v===h);const a=document.querySelector(`nav a[href="#${v}"]`);if(v===h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  RENDER[h]();
+}
+addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>
